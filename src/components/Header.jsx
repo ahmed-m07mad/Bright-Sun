@@ -58,7 +58,7 @@ function BrightSunLogo() {
 }
 
 export default function Header() {
-  const { dict, toggleLang } = useApp();
+  const { dict, toggleLang, isAdmin, adminLogout } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
 
@@ -119,6 +119,15 @@ export default function Header() {
           >
             <span>{dict.langSwitchLabel}</span>
           </button>
+
+          {isAdmin && (
+            <div className="user-badge">
+              <Link to="/admin">{dict.nav.admin}</Link>
+              <button type="button" onClick={adminLogout}>
+                {dict.nav.logout}
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="mobile-actions">
@@ -130,11 +139,30 @@ export default function Header() {
           >
             <span>{dict.langSwitchLabel}</span>
           </button>
+
+          {isAdmin && (
+            <div className="user-badge">
+              <Link to="/admin">{dict.nav.admin}</Link>
+              <button type="button" onClick={adminLogout}>
+                {dict.nav.logout}
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
       <div className={`mobile-drawer ${menuOpen ? 'open' : ''}`}>
-        <nav aria-label="Mobile Navigation">{navLinks}</nav>
+        <nav aria-label="Mobile Navigation">
+          {navLinks}
+          {isAdmin && (
+            <>
+              <NavLink to="/admin">{dict.nav.admin}</NavLink>
+              <button type="button" onClick={adminLogout}>
+                {dict.nav.logout}
+              </button>
+            </>
+          )}
+        </nav>
       </div>
     </header>
   );

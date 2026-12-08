@@ -1,22 +1,27 @@
-import { useEffect, useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import AdCard from '../components/AdCard';
+import AdStatusModal from '../components/AdStatusModal';
+import ConfirmModal from '../components/ConfirmModal';
 import { useApp } from '../context/AppContext';
-import { INVENTORY } from '../data/inventory';
 import { formatAdDate } from '../utils/formatDate';
 
 export default function AdDetailsPage() {
   const { adId } = useParams();
-  const { lang, dict } = useApp();
+  const navigate = useNavigate();
+  const { lang, dict, inventory, getLocationDisplay, isAdmin, deleteAd } = useApp();
+  const [editingStatus, setEditingStatus] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
-  const ad = useMemo(() => INVENTORY.find((item) => item.id === adId), [adId]);
+  const ad = useMemo(() => inventory.find((item) => item.id === adId), [inventory, adId]);
 
   const relatedAds = useMemo(() => {
     if (!ad) return [];
-    return INVENTORY.filter(
+    return inventory.filter(
       (item) => item.locationSlug === ad.locationSlug && item.id !== ad.id
     );
-  }, [ad]);
+  }, [inventory, ad]);
 
   const title = ad ? (lang === 'ar' ? ad.titleAr : ad.titleEn) : '';
 
@@ -44,7 +49,7 @@ export default function AdDetailsPage() {
     );
   }
 
-  const cityDisplay = dict.cities[ad.city] || ad.city;
+  const cityDisplay = ad ? getLocationDisplay(ad.locationSlug || ad.city) : '';
   const landmark = lang === 'ar' ? ad.landmarkAr : ad.landmarkEn;
   const direction = lang === 'ar' ? ad.directionAr : ad.directionEn;
   const typeDisplay =
@@ -138,10 +143,48 @@ export default function AdDetailsPage() {
                   {dict.adDetails.backToLocation.replace('{city}', cityDisplay)}
                 </Link>
               </div>
+
+              {isAdmin && (
+                <div className="ad-detail-admin-bar">
+                  <button
+                    type="button"
+                    className="btn-olive"
+                    onClick={() => setEditingStatus(true)}
+                  >
+                    {dict.admin.editStatusBtn}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-danger-outline"
+                    onClick={() => setConfirmingDelete(true)}
+                  >
+                    {dict.admin.deleteBtn}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
       </section>
+
+      <AdStatusModal ad={editingStatus ? ad : null} onClose={() => setEditingStatus(false)} />
+      <ConfirmModal
+        isOpen={confirmingDelete}
+        title={dict.admin.confirmDeleteTitle}
+        message={dict.admin.confirmDelete}
+        loading={deleting}
+        onConfirm={async () => {
+          setDeleting(true);
+          const slug = ad.locationSlug;
+          const res = await deleteAd(ad.id);
+          setDeleting(false);
+          setConfirmingDelete(false);
+          if (!res || res.ok) {
+            navigate(`/locations/${slug}`);
+          }
+        }}
+        onCancel={() => setConfirmingDelete(false)}
+      />
 
       <section className="section-block">
         <div className="container">

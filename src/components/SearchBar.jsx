@@ -1,12 +1,15 @@
 import { useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { CITIES, INVENTORY } from '../data/inventory';
 import AdCard from './AdCard';
 
 export default function SearchBar() {
   const {
+    lang,
     dict,
+    inventory,
+    locations,
+    getLocationDisplay,
     city,
     setCity,
     type,
@@ -42,7 +45,7 @@ export default function SearchBar() {
   }, []);
 
   const matches = useMemo(() => {
-    return INVENTORY.filter((item) => {
+    return inventory.filter((item) => {
       if (city && item.city !== city) return false;
       if (type && item.type !== type) return false;
       if (lighting && !item.lightingEn.toLowerCase().includes(lighting.toLowerCase())) {
@@ -53,7 +56,7 @@ export default function SearchBar() {
       if (status === 'Rented' && !item.isRented) return false;
       return true;
     });
-  }, [city, type, lighting, format, status]);
+  }, [inventory, city, type, lighting, format, status]);
 
   const resultsTitle = useMemo(() => {
     if (matches.length === 0) {
@@ -69,9 +72,9 @@ export default function SearchBar() {
         : type === 'Digital Screens'
         ? dict.search.digitalScreens
         : '';
-    const cityLabel = city ? dict.search.inCity.replace('{city}', dict.cities[city] || city) : '';
+    const cityLabel = city ? dict.search.inCity.replace('{city}', getLocationDisplay(city)) : '';
     return [baseCount, typeLabel, cityLabel].filter(Boolean).join(' ');
-  }, [matches.length, type, city, dict]);
+  }, [matches.length, type, city, dict, getLocationDisplay]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -97,9 +100,9 @@ export default function SearchBar() {
                 onChange={(e) => setCity(e.target.value)}
               >
                 <option value="">{dict.search.cityPlaceholder}</option>
-                {CITIES.map((c) => (
-                  <option key={c} value={c}>
-                    {dict.cities[c] || c}
+                {locations.map((loc) => (
+                  <option key={loc.slug} value={loc.city}>
+                    {lang === 'ar' ? loc.nameAr : loc.nameEn}
                   </option>
                 ))}
               </select>

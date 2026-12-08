@@ -1,21 +1,30 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import AdCard from '../components/AdCard';
+import ConfirmModal from '../components/ConfirmModal';
+import LocationModal from '../components/LocationModal';
 import { useApp } from '../context/AppContext';
-import { INVENTORY, getLocationBySlug } from '../data/inventory';
 
 export default function LocationDetailsPage() {
   const { slug } = useParams();
-  const { lang, dict } = useApp();
+  const navigate = useNavigate();
+  const { lang, dict, inventory, locations, isAdmin, deleteLocation } = useApp();
   const [availabilityFilter, setAvailabilityFilter] = useState('all'); // 'all' | 'available' | 'rented'
+  const [editingLocation, setEditingLocation] = useState(false);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
-  const location = getLocationBySlug(slug);
-  const cityDisplay = location ? dict.cities[location.city] || location.city : '';
+  const location = useMemo(
+    () => locations.find((loc) => loc.slug === slug),
+    [locations, slug]
+  );
+  const cityDisplay = location ? (lang === 'ar' ? location.nameAr : location.nameEn) : '';
 
   const locationAds = useMemo(() => {
     if (!location) return [];
-    return INVENTORY.filter((item) => item.locationSlug === location.slug);
-  }, [location]);
+    return inventory.filter((item) => item.locationSlug === location.slug);
+  }, [inventory, location]);
 
   const availableCount = useMemo(
     () => locationAds.filter((item) => !item.isRented).length,
@@ -98,35 +107,67 @@ export default function LocationDetailsPage() {
 
       <section className="section-block">
         <div className="container">
-          <div className="location-filter-tabs" role="tablist" aria-label="Filter by availability">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={availabilityFilter === 'all'}
-              className={`location-tab-btn ${availabilityFilter === 'all' ? 'active' : ''}`}
-              onClick={() => setAvailabilityFilter('all')}
-            >
-              {dict.locations.filterAll} ({locationAds.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={availabilityFilter === 'available'}
-              className={`location-tab-btn ${availabilityFilter === 'available' ? 'active' : ''}`}
-              onClick={() => setAvailabilityFilter('available')}
-            >
-              {dict.locations.filterAvailable} ({availableCount})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={availabilityFilter === 'rented'}
-              className={`location-tab-btn ${availabilityFilter === 'rented' ? 'active' : ''}`}
-              onClick={() => setAvailabilityFilter('rented')}
-            >
-              {dict.locations.filterRented} ({rentedCount})
-            </button>
+          <div className="location-tabs-bar">
+            <div className="location-filter-tabs" role="tablist" aria-label="Filter by availability">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={availabilityFilter === 'all'}
+                className={`location-tab-btn ${availabilityFilter === 'all' ? 'active' : ''}`}
+                onClick={() => setAvailabilityFilter('all')}
+              >
+                {dict.locations.filterAll} ({locationAds.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={availabilityFilter === 'available'}
+                className={`location-tab-btn ${availabilityFilter === 'available' ? 'active' : ''}`}
+                onClick={() => setAvailabilityFilter('available')}
+              >
+                {dict.locations.filterAvailable} ({availableCount})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={availabilityFilter === 'rented'}
+                className={`location-tab-btn ${availabilityFilter === 'rented' ? 'active' : ''}`}
+                onClick={() => setAvailabilityFilter('rented')}
+              >
+                {dict.locations.filterRented} ({rentedCount})
+              </button>
+            </div>
+            {isAdmin && (
+              <div className="admin-header-actions">
+                <button
+                  type="button"
+                  className="btn-olive"
+                  onClick={() => setEditingLocation(true)}
+                >
+                  {dict.admin.editLocationBtn}
+                </button>
+                <button
+                  type="button"
+                  className="btn-danger-outline"
+                  onClick={() => setConfirmingDelete(true)}
+                >
+                  {dict.admin.deleteLocationBtn}
+                </button>
+                <Link
+                  to={`/admin?add=1&city=${encodeURIComponent(location.city)}`}
+                  className="btn-primary-coral"
+                >
+                  {dict.admin.addNewBtn}
+                </Link>
+              </div>
+            )}
           </div>
+
+          {deleteError && (
+            <div className="form-feedback error" style={{ marginBottom: 16 }}>
+              {deleteError}
+            </div>
+          )}
 
           {filteredAds.length === 0 ? (
             <div className="empty-state-card">
@@ -141,6 +182,38 @@ export default function LocationDetailsPage() {
           )}
         </div>
       </section>
+
+      <LocationModal
+        isOpen={editingLocation}
+        location={location}
+        onClose={() => setEditingLocation(false)}
+      />
+      <ConfirmModal
+        isOpen={confirmingDelete}
+        title={dict.admin.confirmDeleteLocationTitle}
+        message={
+          locationAds.length > 0
+            ? dict.admin.confirmDeleteLocation
+                .replace('{name}', cityDisplay)
+                .replace('{count}', String(locationAds.length))
+            : dict.admin.confirmDeleteLocationEmpty.replace('{name}', cityDisplay)
+        }
+        confirmLabel={dict.admin.deleteLocationBtn}
+        loading={deleting}
+        onConfirm={async () => {
+          setDeleting(true);
+          setDeleteError('');
+          const res = await deleteLocation(location.slug);
+          setDeleting(false);
+          setConfirmingDelete(false);
+          if (res && !res.ok) {
+            setDeleteError(res.error || 'Failed to delete location');
+            return;
+          }
+          navigate('/locations');
+        }}
+        onCancel={() => setConfirmingDelete(false)}
+      />
     </>
   );
 }

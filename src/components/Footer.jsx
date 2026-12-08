@@ -56,6 +56,9 @@ export default function Footer() {
               <li>
                 <Link to="/contact">{dict.footer.mediaKit}</Link>
               </li>
+              <li>
+                <Link to="/admin">{dict.admin.footerAdminLink}</Link>
+              </li>
             </ul>
           </div>
         </div>

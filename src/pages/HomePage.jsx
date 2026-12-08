@@ -3,24 +3,9 @@ import { Link } from 'react-router-dom';
 import heroBillboardDay from '../assets/hero-billboard-day.jpg';
 import nightBillboardHighway from '../assets/night-billboard-highway.jpg';
 import { useApp } from '../context/AppContext';
-import { INVENTORY, getLocationSlugByCity } from '../data/inventory';
-
-const HOME_LOCATIONS = [
-  'Sheikh Zayed',
-  'New Cairo',
-  'Mehwar 26 July',
-  'Ring Road',
-  'Maadi',
-  'Dokki',
-  'North Coast',
-  'El Gouna',
-  'Suez Road',
-  'NA-EL Mosheir Road',
-  'Sharabeya'
-];
 
 export default function HomePage() {
-  const { dict } = useApp();
+  const { lang, dict, inventory, locations } = useApp();
 
   useEffect(() => {
     document.title = dict.home.pageTitle;
@@ -110,16 +95,20 @@ export default function HomePage() {
           <h2 className="section-heading">{dict.home.locationsHeading}</h2>
           <p className="what-we-do-copy">{dict.home.locationsCopy}</p>
           <div className="locations-pills">
-            {HOME_LOCATIONS.map((cityKey) => {
-              const slug = getLocationSlugByCity(cityKey);
-              const count = INVENTORY.filter((item) => item.locationSlug === slug).length;
-              return (
-                <Link key={cityKey} to={`/locations/${slug}`} className="location-pill">
-                  <span>{dict.cities[cityKey] || cityKey}</span>
-                  <span className="pill-count">{count}</span>
-                </Link>
-              );
-            })}
+            {locations.length === 0 ? (
+              <p className="what-we-do-copy">{dict.locations.noLocationsYet}</p>
+            ) : (
+              locations.map((loc) => {
+                const count = inventory.filter((item) => item.locationSlug === loc.slug).length;
+                const label = lang === 'ar' ? loc.nameAr : loc.nameEn;
+                return (
+                  <Link key={loc.slug} to={`/locations/${loc.slug}`} className="location-pill">
+                    <span>{label}</span>
+                    <span className="pill-count">{count}</span>
+                  </Link>
+                );
+              })
+            )}
           </div>
         </div>
       </section>

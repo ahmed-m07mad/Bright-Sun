@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import { AppProvider } from './context/AppContext';
 import AboutPage from './pages/AboutPage';
 import AdDetailsPage from './pages/AdDetailsPage';
+import AdminPage from './pages/AdminPage';
 import ContactPage from './pages/ContactPage';
 import HomePage from './pages/HomePage';
 import LocationDetailsPage from './pages/LocationDetailsPage';
@@ -32,6 +33,7 @@ export default function App() {
             <Route path="/about" element={<AboutPage />} />
             <Route path="/services" element={<ServicesPage />} />
             <Route path="/contact" element={<ContactPage />} />
+            <Route path="/admin" element={<AdminPage />} />
             <Route path="/index.html" element={<Navigate to="/" replace />} />
             <Route path="/about.html" element={<Navigate to="/about" replace />} />
             <Route path="/services.html" element={<Navigate to="/services" replace />} />
