@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Bright Sun">
+  <defs>
+    <clipPath id="brightSunFaviconBClip">
+      <path d="M 6 6 H 31 C 42 6 49 12 49 20 C 49 25 46 29 41 31 C 47 33 51 38 51 45 C 51 54 43 59 31 59 H 6 Z" />
+    </clipPath>
+  </defs>
+
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#FFFFFF" />
+
+  <g transform="translate(3.5, -0.5)" clip-path="url(#brightSunFaviconBClip)">
+    <rect x="0" y="0" width="60" height="36" fill="#FBB025" />
+    <circle cx="27" cy="31" r="11.5" fill="#FFFFFF" />
+    <path d="M 0 32 Q 22 25 60 30 L 60 64 L 0 64 Z" fill="#0E2F56" />
+    <path d="M 20 37 H 30 C 36 37 36 47 30 47 H 20 Z" fill="#FFFFFF" />
+  </g>
+</svg>
