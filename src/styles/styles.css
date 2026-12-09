@@ -47,6 +47,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -58,6 +59,7 @@ body {
   font-size: 15px;
   line-height: 25px;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 img {
@@ -609,8 +611,10 @@ textarea {
 
 .site-card-footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   font-size: 12px;
   font-weight: 600;
   color: var(--slate-text);
@@ -1226,16 +1230,34 @@ textarea.form-control {
    Responsive Breakpoints
    ========================================================================== */
 
+@media (max-width: 1100px) {
+  .header-inner {
+    padding: 0 22px;
+    gap: 16px;
+  }
+
+  .header-right {
+    gap: 20px;
+  }
+
+  .main-nav {
+    gap: 18px;
+  }
+}
+
 @media (max-width: 960px) {
   .hero-about,
   .home-hero,
   .who-we-are-grid,
   .mission-values-grid,
   .services-grid,
-  .contact-grid,
+  .contact-grid {
+    grid-template-columns: 1fr;
+  }
+
   .results-grid,
   .footer-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 
   .stats-strip {
@@ -1258,7 +1280,7 @@ textarea.form-control {
 
 @media (max-width: 768px) {
   .header-inner {
-    padding: 0 18px;
+    padding: 0 16px;
     height: 68px;
   }
 
@@ -1281,12 +1303,22 @@ textarea.form-control {
   }
 
   .search-bar-inner {
-    padding: 0 18px;
+    padding: 0 16px;
   }
 
   .search-form {
-    grid-template-columns: 1fr auto auto;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
+  }
+
+  .search-field,
+  .search-field--type {
+    display: block;
+    min-width: 0;
+  }
+
+  .filter-toggle-btn {
+    width: 100%;
   }
 
   .search-select {
@@ -1296,18 +1328,33 @@ textarea.form-control {
 
   .search-submit-btn {
     padding: 0 18px;
+    width: 100%;
   }
 
-  .search-field--type {
-    display: none;
+  .search-results-section {
+    margin: 20px 16px;
+    padding: 20px 16px;
+  }
+
+  .results-header {
+    flex-wrap: wrap;
+  }
+
+  .results-header h3 {
+    font-size: 18px;
   }
 
   .hero-about-title {
     font-size: 28px;
   }
 
+  .home-hero h1 {
+    font-size: 36px;
+  }
+
   .section-heading {
-    font-size: 32px;
+    font-size: 30px;
+    margin-bottom: 26px;
   }
 
   .spacer-100 {
@@ -1664,23 +1711,64 @@ textarea.form-control {
 }
 
 @media (max-width: 960px) {
-  .locations-directory-grid,
+  .locations-directory-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .ad-detail-hero,
   .specs-grid {
     grid-template-columns: 1fr;
   }
-
-  .stats-strip--3 {
-    grid-template-columns: 1fr;
-  }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 640px) {
+  .results-grid,
+  .locations-directory-grid,
+  .footer-grid,
+  .stats-strip--3,
   .rental-status-grid {
     grid-template-columns: 1fr;
   }
 
   .ad-detail-title {
+    font-size: 24px;
+  }
+
+  .cta-row,
+  .admin-header-actions,
+  .admin-item-actions,
+  .admin-modal-actions {
+    width: 100%;
+  }
+
+  .cta-row > *,
+  .admin-header-actions > *,
+  .admin-item-actions > * {
+    flex: 1 1 auto;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .admin-inline-field {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .location-tabs-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .location-filter-tabs {
+    width: 100%;
+  }
+
+  .location-tab-btn {
+    flex: 1 1 auto;
+    text-align: center;
+  }
+
+  .mv-column h3 {
     font-size: 24px;
   }
 }
@@ -2007,6 +2095,76 @@ textarea.form-control {
     width: 100%;
     flex-direction: column;
     align-items: stretch;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  .hero-about,
+  .home-hero {
+    padding: 28px 16px;
+    gap: 20px;
+  }
+
+  .home-hero h1 {
+    font-size: 30px;
+  }
+
+  .hero-about-title {
+    font-size: 24px;
+  }
+
+  .section-heading {
+    font-size: 25px;
+    margin-bottom: 20px;
+  }
+
+  .stats-strip {
+    gap: 12px;
+    margin: 14px 0 32px;
+  }
+
+  .stat-card {
+    padding: 16px 12px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .search-form {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-info-card,
+  .contact-form-card,
+  .admin-add-card,
+  .admin-login-card,
+  .specs-panel,
+  .modal-dialog,
+  .service-card-content {
+    padding: 20px 16px;
+  }
+
+  .phone-code {
+    width: 96px;
+  }
+
+  .location-pill {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+
+  .confirm-actions {
+    flex-wrap: wrap;
+  }
+
+  .confirm-actions .btn-ghost,
+  .confirm-actions .btn-danger-solid {
+    flex: 1 1 120px;
   }
 }
 
