@@ -139,15 +139,6 @@ export default function Header() {
           >
             <span>{dict.langSwitchLabel}</span>
           </button>
-
-          {isAdmin && (
-            <div className="user-badge">
-              <Link to="/admin">{dict.nav.admin}</Link>
-              <button type="button" onClick={adminLogout}>
-                {dict.nav.logout}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -157,7 +148,14 @@ export default function Header() {
           {isAdmin && (
             <>
               <NavLink to="/admin">{dict.nav.admin}</NavLink>
-              <button type="button" onClick={adminLogout}>
+              <button
+                type="button"
+                className="mobile-logout-btn"
+                onClick={() => {
+                  adminLogout();
+                  setMenuOpen(false);
+                }}
+              >
                 {dict.nav.logout}
               </button>
             </>

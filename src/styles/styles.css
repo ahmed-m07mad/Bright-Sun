@@ -228,6 +228,8 @@ textarea {
   border-radius: 999px;
   font-size: 13px;
   color: var(--olive-heading);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .user-badge button {
@@ -283,6 +285,11 @@ textarea {
 
 .mobile-drawer a.active {
   color: var(--brand-coral);
+}
+
+.mobile-drawer .mobile-logout-btn {
+  color: #b43648;
+  border-bottom: none;
 }
 
 /* ==========================================================================
